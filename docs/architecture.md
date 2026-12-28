@@ -27,7 +27,7 @@ flowchart TD
   PAGES --> AUD[(audit_log.jsonl)]
 ```
 
-`engine.run_all` runs `core` twice. The second run exists only to prove determinism: its result hash must equal the first (check "Re-running everything from the same inputs gives identical output hash"). This is why processing time is roughly twice the matching time.
+`engine.run_all` runs `core` twice. The second run exists only to check determinism: its result hash must equal the first (check "Re-running everything from the same inputs gives identical output hash"). This is why processing time is roughly twice the matching time.
 
 ## Module responsibilities
 

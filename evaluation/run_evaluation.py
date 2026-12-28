@@ -30,8 +30,8 @@ DATASETS = {
     "2000": dict(label="2k synthetic", payments="payments_2000.csv", bank="bank_2000.csv", key="answer_key_2000.csv", pair_level="q-prefix",
                  note="scripts/gen_2000.py, seed 2000. Planted: 100 fee differences, 80 date shifts, 50 missing, 40 duplicates, "
                       "60 id typos, 60 large differences, plus 50 orphan bank rows."),
-    "real": dict(label="5k synthetic", payments="payments_real.csv", bank="bank_real.csv", key="answer_key_real.csv", pair_level=None,
-                 note="scripts/gen_real.py, seed 7. Longer gateway-style ids, mixed price points, planted id typos, date shifts, "
+    "5k": dict(label="5k synthetic", payments="payments_5k.csv", bank="bank_5k.csv", key="answer_key_5k.csv", pair_level=None,
+                 note="scripts/gen_5k.py, seed 7. Longer gateway-style ids, mixed price points, planted id typos, date shifts, "
                       "missing entries and large differences."),
     "hard": dict(label="stress test", payments="payments_hard.csv", bank="bank_hard.csv", key="answer_key_hard.csv", pair_level="key-column",
                  note="scripts/gen_hard.py, seed 42. Stress set: 20 price points over 5 dates (many payments share amount and date), "
@@ -222,7 +222,7 @@ def write_sample_reports(out, tag):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dataset", choices=["2000", "real", "hard", "all"], default="all")
+    ap.add_argument("--dataset", choices=["2000", "5k", "hard", "all"], default="all")
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--no-reports", action="store_true")
     a = ap.parse_args()

@@ -26,7 +26,7 @@ def run_app(page, pre=None, pick=None, keep=False):
 
 
 def sample_inputs():
-    for p, b in [("payments_real.csv", "bank_real.csv"), ("payments_2000.csv", "bank_2000.csv")]:
+    for p, b in [("payments_5k.csv", "bank_5k.csv"), ("payments_2000.csv", "bank_2000.csv")]:
         if (ROOT / "data" / p).exists() and (ROOT / "data" / b).exists():
             return {"payments": (p, (ROOT / "data" / p).read_bytes()), "bank": (b, (ROOT / "data" / b).read_bytes())}
     return None

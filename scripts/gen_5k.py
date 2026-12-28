@@ -1,4 +1,4 @@
-"""Synthetic data generator (seeded, no real data). Writes into ../data. Run from anywhere: python scripts/gen_real.py"""
+"""Synthetic data generator (seeded, no real data). Writes into ../data. Run from anywhere: python scripts/gen_5k.py"""
 import numpy as np
 import pandas as pd
 from pathlib import Path
@@ -89,7 +89,7 @@ key = pd.DataFrame({"payment_id": ids, "category": np.where(cats == "duplicate",
 key["category"] = key["category"].replace({"date_shift": "date_shift", "id_prefix": "id_typo", "id_case": "id_typo"})
 key.loc[key.payment_id.isin([ids[i] for i in range(N) if cats[i] == "clean"]), "category"] = "clean"
 
-pay.to_csv(DATA / "payments_real.csv", index=False)
-bank.to_csv(DATA / "bank_real.csv", index=False)
-key.to_csv(DATA / "answer_key_real.csv", index=False)
+pay.to_csv(DATA / "payments_5k.csv", index=False)
+bank.to_csv(DATA / "bank_5k.csv", index=False)
+key.to_csv(DATA / "answer_key_5k.csv", index=False)
 print(len(pay), len(bank), key["category"].value_counts().to_dict())

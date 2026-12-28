@@ -92,23 +92,23 @@
       "result_sha256": "118c54b52b5f3ada856e7b9294404167670efa941b86af9a8586262d7abffb5a",
       "timing": {
         "repeats": 5,
-        "wall_median": 0.8283598999987589,
-        "wall_min": 0.689470799999981,
-        "wall_max": 0.8530685000005178,
-        "match_median": 0.29325749999952677,
-        "verify_median": 0.41152990000045975
+        "wall_median": 0.7349420000009559,
+        "wall_min": 0.6717508000001544,
+        "wall_max": 0.7738185999987763,
+        "match_median": 0.27456919999895035,
+        "verify_median": 0.3898912000004202
       },
-      "throughput": 2414.4094855424514
+      "throughput": 2721.303177662181
     },
     {
-      "dataset": "real",
+      "dataset": "5k",
       "label": "5k synthetic",
       "files": [
-        "payments_real.csv",
-        "bank_real.csv",
-        "answer_key_real.csv"
+        "payments_5k.csv",
+        "bank_5k.csv",
+        "answer_key_5k.csv"
       ],
-      "note": "scripts/gen_real.py, seed 7. Longer gateway-style ids, mixed price points, planted id typos, date shifts, missing entries and large differences.",
+      "note": "scripts/gen_5k.py, seed 7. Longer gateway-style ids, mixed price points, planted id typos, date shifts, missing entries and large differences.",
       "payments": 5000,
       "bank_rows": 5263,
       "duplicate_bank_rows": 240,
@@ -177,13 +177,13 @@
       "result_sha256": "5a2d9eac8f9ae9f461c1260bc3f27d35f82b1aef40cd71e402a8c232ac1dc8e6",
       "timing": {
         "repeats": 5,
-        "wall_median": 2.2178868999999395,
-        "wall_min": 2.1249515999988944,
-        "wall_max": 2.4859667000000627,
-        "match_median": 0.883861700000125,
-        "verify_median": 1.1843392000009771
+        "wall_median": 2.267004799999995,
+        "wall_min": 2.1932963999988715,
+        "wall_max": 2.4461984999998094,
+        "match_median": 0.9516198000001168,
+        "verify_median": 1.2549221000008401
       },
-      "throughput": 2254.398093969596
+      "throughput": 2205.553336278781
     },
     {
       "dataset": "hard",
@@ -281,13 +281,13 @@
       "result_sha256": "9bc41ed0fa60a9531da8d64bbb485c431b138eeda057b82bef5e118641f148bb",
       "timing": {
         "repeats": 5,
-        "wall_median": 1.8836243999994622,
-        "wall_min": 1.8540136999999959,
-        "wall_max": 1.8910835000006045,
-        "match_median": 0.8616197999999713,
-        "verify_median": 0.9846278000004531
+        "wall_median": 2.0621429000002536,
+        "wall_min": 2.030605199999627,
+        "wall_max": 2.411570099999153,
+        "match_median": 0.9712650999990728,
+        "verify_median": 1.0596655999997893
       },
-      "throughput": 775.1014480383758
+      "throughput": 708.0013708069506
     }
   ]
 }

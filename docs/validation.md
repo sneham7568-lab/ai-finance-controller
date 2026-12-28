@@ -16,7 +16,7 @@ Script: `evaluation/run_evaluation.py`. Data: three seeded synthetic sets, each 
 | Set | Generator | Purpose |
 |---|---|---|
 | `2000` | `scripts/gen_2000.py` (seed 2000) | Planted fee differences, date shifts, missing entries, duplicates, id typos, large differences, orphan bank rows. The key lets the script check the bank row, not only the status. |
-| `real` | `scripts/gen_real.py` (seed 7) | 5,000 payments with gateway-style ids and mixed price points. Status-level only. |
+| `5k` | `scripts/gen_5k.py` (seed 7) | 5,000 payments with gateway-style ids and mixed price points. Status-level only. |
 | `hard` | `scripts/gen_hard.py` (seed 42) | Many payments share an amount and date, 1 to 3 id typos, fees exactly on the limit, date gaps on and just past the window, decoy bank rows. The key records the correct bank id. |
 
 Definitions (also written into `docs/evaluation_results.md`):

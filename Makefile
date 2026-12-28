@@ -18,7 +18,7 @@ docs-check:
 
 data:
 	$(PYTHON) scripts/gen_2000.py
-	$(PYTHON) scripts/gen_real.py
+	$(PYTHON) scripts/gen_5k.py
 	$(PYTHON) scripts/gen_hard.py
 
 .PHONY: run test eval diagrams docs-check data
