@@ -11,6 +11,7 @@ Razorpay AI Buildathon, Track 04 submission. Built in Python with pandas and Str
 - [Demo video](#demo-video)
 - [Application screenshots](#application-screenshots)
 - [System architecture](#system-architecture)
+- [Transaction workflow](#transaction-workflow)
 - [Internal architecture](#internal-architecture)
 - [Reconciliation methodology](#reconciliation-methodology)
 - [Validation and certification](#validation-and-certification)
@@ -115,6 +116,27 @@ flowchart LR
 ![System architecture](docs/images/system_architecture.png)
 
 The order differs slightly from a textbook pipeline: required-column validation happens in the app before the engine normalises values. More detail in [`docs/architecture.md`](docs/architecture.md).
+
+### The workflow in the running application
+
+![Interactive workflow](docs/images/screenshots/interactive_workflow.png)
+
+*About & Architecture > Interactive Workflow. Every stage is clickable and shows the function that implements it. The counts on the outcome nodes come from the run being displayed.*
+
+
+# Transaction workflow
+
+The Transaction Explorer follows one payment from the Razorpay record to the bank statement to the final report. It shows the two records side by side, compares reference, amount and date, explains the result in plain language, and lists the five processing steps and the validation checks that cover that payment.
+
+![Transaction explorer](docs/images/screenshots/transaction_explorer.png)
+
+The same page ends with the checks for the selected payment, the certification decision, and a ledger that lines Razorpay payments up against bank entries. Duplicates, missing bank entries and unmatched bank rows appear as their own rows.
+
+![Validation checks and ledger](docs/images/screenshots/transaction_ledger.png)
+
+An interactive two-sided graph shows the same rows as connected nodes (green: matched, red: mismatch or missing, amber: duplicate or unmatched bank entry).
+
+![Two-sided reconciliation graph](docs/images/screenshots/transaction_graph.png)
 
 # Internal architecture
 
