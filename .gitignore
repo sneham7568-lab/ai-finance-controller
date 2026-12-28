@@ -1,0 +1,15 @@
+# environments and caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# local run history (a generated sample is kept in docs/sample_reports/)
+audit_log.jsonl
+
+# editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

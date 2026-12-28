@@ -1,0 +1,146 @@
+{
+  "status": "AUTO-CERTIFIED",
+  "reasons": [],
+  "rules": {
+    "fee_pct": 3.0,
+    "day_window": 2,
+    "sla_days": 3,
+    "settle_prefix": "SETL",
+    "max_unresolved": 0
+  },
+  "input_sha256": {
+    "payments": "432c27a10f960dcce468bb40a894dbd5286706418432eefea5541e582493ba69",
+    "bank": "a23fa7f6cdeb2eed0e11bd40492217f27ae34aef9403156ccbcc72993da02335",
+    "rules": "553b6cd87537651a4bc2bdeb8c4fd2923fac9d9e1130095d1c3dd6fc5145ea46"
+  },
+  "result_sha256": "64f888a0032e39fab5ee0fdd52a3a1f1bc553f5d23343cc5d83f1057e1ba4aa1",
+  "proposals_sha256": "f1966cc23986e28ef1f14cb1308e59cb0033179f982781fdafda256a1e3ebed0",
+  "counts": {
+    "payments": 2000,
+    "matched": 1890,
+    "exceptions": 110
+  },
+  "checks": [
+    {
+      "proof": "2 Row conservation",
+      "check": "Every payment accounted for exactly once",
+      "severity": "critical",
+      "status": "PASS",
+      "detail": "2000 in, 2000 out",
+      "failed": ""
+    },
+    {
+      "proof": "2 Row conservation",
+      "check": "Every bank row in exactly one bucket",
+      "severity": "critical",
+      "status": "PASS",
+      "detail": "2040 rows: duplicate 40, matched 1890, mismatch 60, orphan 50",
+      "failed": ""
+    },
+    {
+      "proof": "2 Row conservation",
+      "check": "Payment value = matched + exception value (Decimal)",
+      "severity": "critical",
+      "status": "PASS",
+      "detail": "Rs 5,255,836.00",
+      "failed": ""
+    },
+    {
+      "proof": "2 Row conservation",
+      "check": "Bank value across buckets = bank statement total",
+      "severity": "critical",
+      "status": "PASS",
+      "detail": "Rs 5,315,612.00",
+      "failed": ""
+    },
+    {
+      "proof": "Match verification",
+      "check": "Every 1:1 match re-checked: amount, fee limit, date window",
+      "severity": "critical",
+      "status": "PASS",
+      "detail": "1890 matches checked, 0 failed",
+      "failed": ""
+    },
+    {
+      "proof": "Match verification",
+      "check": "No bank row used by two payments",
+      "severity": "critical",
+      "status": "PASS",
+      "detail": "0 reused",
+      "failed": ""
+    },
+    {
+      "proof": "Match verification",
+      "check": "Every fuzzy match has independent id evidence",
+      "severity": "critical",
+      "status": "PASS",
+      "detail": "60 fuzzy matches, 0 without evidence",
+      "failed": ""
+    },
+    {
+      "proof": "Match verification",
+      "check": "Reported exceptions re-confirmed (missing really absent, mismatch really outside limits)",
+      "severity": "critical",
+      "status": "PASS",
+      "detail": "0 wrongly reported",
+      "failed": ""
+    },
+    {
+      "proof": "Match verification",
+      "check": "Duplicate bank rows detected and kept out of matching",
+      "severity": "info",
+      "status": "PASS",
+      "detail": "40 duplicate rows, 50 orphan rows",
+      "failed": ""
+    },
+    {
+      "proof": "1 Settlement maths",
+      "check": "Expected settlement = bank credit",
+      "severity": "critical",
+      "status": "N/A",
+      "detail": "no settlement data",
+      "failed": ""
+    },
+    {
+      "proof": "3 Accounting continuity",
+      "check": "Opening + credits = closing; closing(day) = opening(next day)",
+      "severity": "critical",
+      "status": "N/A",
+      "detail": "no balances file",
+      "failed": ""
+    },
+    {
+      "proof": "4 SLA aging",
+      "check": "Pending items older than 3 business days (as of 2026-12-22)",
+      "severity": "info",
+      "status": "FLAG",
+      "detail": "50 pending, 37 overdue, 13 within SLA",
+      "failed": ""
+    },
+    {
+      "proof": "Evidence",
+      "check": "Unresolved items (referred to a person, failed settlements) <= 0",
+      "severity": "evidence",
+      "status": "PASS",
+      "detail": "0 unresolved; AI proposals rejected by verifier: 11",
+      "failed": ""
+    },
+    {
+      "proof": "5 Audit trail",
+      "check": "Re-running everything from the same inputs gives identical output hash",
+      "severity": "critical",
+      "status": "PASS",
+      "detail": "SHA-256 64f888a0032e39fa...",
+      "failed": ""
+    },
+    {
+      "proof": "5 Audit trail",
+      "check": "Inputs and rules fingerprinted",
+      "severity": "info",
+      "status": "PASS",
+      "detail": "payments 432c27a1, bank a23fa7f6, rules 553b6cd8",
+      "failed": ""
+    }
+  ],
+  "certificate_sha256": "3747687d2a8cef83559e51df68be32540dd981081fdff043d3ef2a8abb2a212b"
+}
