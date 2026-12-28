@@ -6,7 +6,7 @@ Honest list, grouped by kind. Items marked "test" are pinned by an automated tes
 
 - **No Razorpay API.** Payments come from CSV files. No keys, no webhooks, no settlement API calls.
 - **No live bank connectivity.** Bank data is a CSV file.
-- **No language model.** The proposal agent is rule based (`engine.propose`). The text of an exception reason is a template (`engine.explain`), which is marked in the code as the place a model could be added.
+- **No language model.** The proposal engine is deterministic and rule based (`engine.propose`). The text of an exception reason is a template (`engine.explain`), which is marked in the code as the place a model could be added.
 - **No posting.** Suggested journal entries are text for a reviewer. Nothing is written to any ledger.
 - **No login or roles.** The reviewer name is typed in Settings and recorded as typed.
 - No refunds, chargebacks, partial payments, multi-currency, or time zones.
@@ -36,7 +36,7 @@ Honest list, grouped by kind. Items marked "test" are pinned by an automated tes
 
 ## Evaluation limitations
 
-- All data is synthetic. Perfect scores on the `2000` and `real` sets show the engine handles the patterns it was designed around, not real-world accuracy.
+- All data is synthetic. Perfect scores on the 2k and 5k synthetic sets show the engine handles the patterns it was designed around, not real-world accuracy.
 - Sizes measured: 1,460 to 5,000 payments. Larger volumes were not tested. The numpy candidate scan per pending payment is linear in the number of free bank rows, so cost grows roughly with payments times bank rows for the id-evidence step.
 - Timing is machine dependent and includes a full second run for the determinism check.
 

@@ -9,6 +9,7 @@
   "results": [
     {
       "dataset": "2000",
+      "label": "2k synthetic",
       "files": [
         "payments_2000.csv",
         "bank_2000.csv",
@@ -91,16 +92,17 @@
       "result_sha256": "118c54b52b5f3ada856e7b9294404167670efa941b86af9a8586262d7abffb5a",
       "timing": {
         "repeats": 5,
-        "wall_median": 0.6961608999999953,
-        "wall_min": 0.6810281999996732,
-        "wall_max": 0.7295371999998679,
-        "match_median": 0.27117980000002717,
-        "verify_median": 0.37781079999967915
+        "wall_median": 0.8283598999987589,
+        "wall_min": 0.689470799999981,
+        "wall_max": 0.8530685000005178,
+        "match_median": 0.29325749999952677,
+        "verify_median": 0.41152990000045975
       },
-      "throughput": 2872.899066868038
+      "throughput": 2414.4094855424514
     },
     {
       "dataset": "real",
+      "label": "5k synthetic",
       "files": [
         "payments_real.csv",
         "bank_real.csv",
@@ -175,16 +177,17 @@
       "result_sha256": "5a2d9eac8f9ae9f461c1260bc3f27d35f82b1aef40cd71e402a8c232ac1dc8e6",
       "timing": {
         "repeats": 5,
-        "wall_median": 2.2217030000001614,
-        "wall_min": 2.0833764999997584,
-        "wall_max": 2.4687028999996983,
-        "match_median": 0.8844904000006863,
-        "verify_median": 1.2381760999996914
+        "wall_median": 2.2178868999999395,
+        "wall_min": 2.1249515999988944,
+        "wall_max": 2.4859667000000627,
+        "match_median": 0.883861700000125,
+        "verify_median": 1.1843392000009771
       },
-      "throughput": 2250.5258353612685
+      "throughput": 2254.398093969596
     },
     {
       "dataset": "hard",
+      "label": "stress test",
       "files": [
         "payments_hard.csv",
         "bank_hard.csv",
@@ -278,13 +281,13 @@
       "result_sha256": "9bc41ed0fa60a9531da8d64bbb485c431b138eeda057b82bef5e118641f148bb",
       "timing": {
         "repeats": 5,
-        "wall_median": 1.892106999999669,
-        "wall_min": 1.8553656000003684,
-        "wall_max": 1.9677639999999883,
-        "match_median": 0.8755961999995634,
-        "verify_median": 0.9763098000003083
+        "wall_median": 1.8836243999994622,
+        "wall_min": 1.8540136999999959,
+        "wall_max": 1.8910835000006045,
+        "match_median": 0.8616197999999713,
+        "verify_median": 0.9846278000004531
       },
-      "throughput": 771.6265517754839
+      "throughput": 775.1014480383758
     }
   ]
 }

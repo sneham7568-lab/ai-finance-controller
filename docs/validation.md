@@ -26,7 +26,7 @@ Definitions (also written into `docs/evaluation_results.md`):
 - Precision = TP / (TP + FP). Recall = TP / (TP + FN). F1 = 2PR / (P + R). Accuracy = (TP + TN) / total payments.
 - The dashboard's "Exception precision / recall" cards use the exception class instead, via `engine.key_metrics`. Both are reported.
 
-What the evaluation has shown: on `2000`, `real` and `hard` the engine agrees with the key on every payment and the report is certified. The `hard` set includes payments exactly on the 3% fee limit (for example Rs 299 paid, Rs 290.03 credited). An earlier version of the proposal step compared fees in floating point and reported them as exceptions, and the Decimal check blocked the report. The proposal step now uses `Decimal`, so these payments match. Current counts are in [evaluation_results.md](evaluation_results.md).
+What the evaluation has shown: on the 2k synthetic, 5k synthetic and stress-test sets the engine agrees with the key on every payment and the report is certified. The `hard` set includes payments exactly on the 3% fee limit (for example Rs 299 paid, Rs 290.03 credited). An earlier version of the proposal step compared fees in floating point and reported them as exceptions, and the Decimal check blocked the report. The proposal step now uses `Decimal`, so these payments match. Current counts are in [evaluation_results.md](evaluation_results.md).
 
 ## B. Structural validation
 

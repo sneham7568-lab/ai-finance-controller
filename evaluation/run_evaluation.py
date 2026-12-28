@@ -27,13 +27,13 @@ DATA = ROOT / "data"
 PARAMS = dict(fee_pct=3.0, day_window=2, sla_days=3, max_unresolved=0)
 EXCEPTION_CATEGORIES = {"missing", "big_diff", "over_fee", "date_far", "typo3"}  # planted as "should NOT be auto-matched"
 DATASETS = {
-    "2000": dict(payments="payments_2000.csv", bank="bank_2000.csv", key="answer_key_2000.csv", pair_level="q-prefix",
+    "2000": dict(label="2k synthetic", payments="payments_2000.csv", bank="bank_2000.csv", key="answer_key_2000.csv", pair_level="q-prefix",
                  note="scripts/gen_2000.py, seed 2000. Planted: 100 fee differences, 80 date shifts, 50 missing, 40 duplicates, "
                       "60 id typos, 60 large differences, plus 50 orphan bank rows."),
-    "real": dict(payments="payments_real.csv", bank="bank_real.csv", key="answer_key_real.csv", pair_level=None,
+    "real": dict(label="5k synthetic", payments="payments_real.csv", bank="bank_real.csv", key="answer_key_real.csv", pair_level=None,
                  note="scripts/gen_real.py, seed 7. Longer gateway-style ids, mixed price points, planted id typos, date shifts, "
                       "missing entries and large differences."),
-    "hard": dict(payments="payments_hard.csv", bank="bank_hard.csv", key="answer_key_hard.csv", pair_level="key-column",
+    "hard": dict(label="stress test", payments="payments_hard.csv", bank="bank_hard.csv", key="answer_key_hard.csv", pair_level="key-column",
                  note="scripts/gen_hard.py, seed 42. Stress set: 20 price points over 5 dates (many payments share amount and date), "
                       "1 to 3 id typos, fees exactly on the 3% limit, date gaps on and just past the 2-day window, 60 decoy bank rows."),
 }
@@ -108,7 +108,7 @@ def evaluate(name, cfg, repeats):
     km = engine.key_metrics(out["res"], key)
     res, checks = out["res"], out["checks"]
     return out, dict(
-        dataset=name, files=[cfg["payments"], cfg["bank"], cfg["key"]], note=cfg["note"], payments=len(pay), bank_rows=len(bank),
+        dataset=name, label=cfg["label"], files=[cfg["payments"], cfg["bank"], cfg["key"]], note=cfg["note"], payments=len(pay), bank_rows=len(bank),
         duplicate_bank_rows=int(out["bank"]["dup"].sum()), orphan_bank_rows=int((out["bb"]["bucket"] == "orphan").sum()),
         matched=int((res["status"] == "matched").sum()), exceptions=int((res["status"] == "exception").sum()),
         outcomes={k: int(v) for k, v in res["outcome"].value_counts().items()},
@@ -129,7 +129,7 @@ def markdown(results, env):
          "Ground truth comes from the generators' answer keys. A payment is **expected to match** unless its planted category is `missing` "
          "or `big_diff` (a payment with no bank credit, or a credit far outside the fee limit).", "",
          "| Term | Meaning |", "|---|---|",
-         "| Correct match (TP) | Engine matched it and it was expected to match. Where the answer key identifies the bank row (2,000 and hard sets) the matched row must also be the right one. |",
+         "| Correct match (TP) | Engine matched it and it was expected to match. Where the answer key identifies the bank row (2k synthetic and stress-test sets) the matched row must also be the right one. |",
          "| Incorrect match (FP) | Engine matched it, but it was expected to be an exception, or it was linked to the wrong bank row. |",
          "| Missed match (FN) | Engine reported an exception for a payment that was expected to match. |",
          "| Correct exception (TN) | Engine reported an exception and one was expected. |",
@@ -139,7 +139,7 @@ def markdown(results, env):
          "precision and recall). Both are exact on a 0-error run, but they are different quantities.", ""]
     for r in results:
         s, t = r["score"], r["timing"]
-        L += [f"## Dataset `{r['dataset']}`", "", r["note"], "", f"Files: {', '.join('`' + f + '`' for f in r['files'])}", "",
+        L += [f"## {r['label']} (dataset `{r['dataset']}`)", "", r["note"], "", f"Files: {', '.join('`' + f + '`' for f in r['files'])}", "",
               "| Measure | Value |", "|---|---|",
               f"| Payment records | {r['payments']:,} |", f"| Bank records | {r['bank_rows']:,} |",
               f"| Duplicate bank rows (kept out of matching) | {r['duplicate_bank_rows']:,} |",
@@ -174,7 +174,7 @@ def markdown(results, env):
 
 def readme_block(results):
     """Markdown table for the README, rebuilt from the measured results on every run."""
-    cols = [r["dataset"] for r in results]
+    cols = [r["label"] for r in results]
     rows = [("Payment records", lambda r: f"{r['payments']:,}"), ("Bank records", lambda r: f"{r['bank_rows']:,}"),
             ("Correct matches (TP)", lambda r: f"{r['score']['tp']:,}"), ("Incorrect matches (FP)", lambda r: f"{r['score']['fp']:,}"),
             ("Missed matches (FN)", lambda r: f"{r['score']['fn']:,}"), ("Correct exceptions (TN)", lambda r: f"{r['score']['tn']:,}"),
@@ -183,7 +183,7 @@ def readme_block(results):
             ("Open exceptions", lambda r: f"{r['exceptions']:,}"),
             ("Median processing time", lambda r: f"{r['timing']['wall_median']:.2f} s"),
             ("Certification", lambda r: r["certification"])]
-    L = ["| Measure | " + " | ".join(f"`{c}`" for c in cols) + " |", "|---|" + "---|" * len(cols)]
+    L = ["| Measure | " + " | ".join(cols) + " |", "|---|" + "---|" * len(cols)]
     L += [f"| {name} | " + " | ".join(fn(r) for r in results) + " |" for name, fn in rows]
     return "\n".join(L)
 

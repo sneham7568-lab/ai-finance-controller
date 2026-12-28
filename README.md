@@ -2,9 +2,9 @@
 
 ![CI](https://github.com/sneham7568-lab/ai-finance-controller/actions/workflows/tests.yml/badge.svg) ![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![Streamlit](https://img.shields.io/badge/built%20with-Streamlit-FF4B4B) ![License](https://img.shields.io/badge/license-see%20LICENSE-lightgrey)
 
-**Intelligent payment reconciliation and validation: an agent proposes matches, a separate verifier proves them, and a certification gate decides whether the report is sound.**
+**Intelligent payment reconciliation and validation. A deterministic, rule-based engine proposes payment-to-bank matches, an independent verifier checks every proposal, and a validation and certification layer evaluates the integrity of the final report.**
 
-Razorpay AI Buildathon, Track 04 submission. Built in Python with pandas and Streamlit. About 550 lines of reconciliation engine, a Streamlit application, an architecture explorer built from the repository's own source, and a hash-chained audit log.
+Razorpay AI Buildathon, Track 04 submission. Built in Python with pandas and Streamlit. About 550 lines of reconciliation engine, a Streamlit application, an architecture explorer built from the repository's own source, and a tamper-evident, hash-chained audit log.
 
 ### Table of contents
 
@@ -16,7 +16,9 @@ Razorpay AI Buildathon, Track 04 submission. Built in Python with pandas and Str
 - [Transaction workflow](#transaction-workflow)
 - [Internal architecture](#internal-architecture)
 - [Reconciliation methodology](#reconciliation-methodology)
+- [Independent verification](#independent-verification)
 - [Validation and certification](#validation-and-certification)
+- [Exceptions and certification](#exceptions-and-certification)
 - [Evaluation results](#evaluation-results)
 - [Installation](#installation)
 - [Running the application](#running-the-application)
@@ -160,6 +162,22 @@ A short version; the full rules are in [`docs/methodology.md`](docs/methodology.
 
 ![Matching decision flowchart](docs/images/matching_decision_flow.png)
 
+# Independent verification
+
+The matching step only proposes candidates, and the proposals are not trusted. `engine.verify_proposals` re-examines every proposal in `Decimal` (two places, half-up), in a fixed order: settlement, exact id, tolerant id, fuzzy id, fuzzy amount. It re-checks:
+
+- the fee gap against the configured fee limit;
+- the date gap against the configured window;
+- identifier agreement (identical for `id_exact` and `id_tolerant`, within two edits for `fuzzy_id`);
+- settlement line amounts, fees and the expected net against the bank credit;
+- that neither the bank row nor the payment is already used by an accepted match (one bank row, one payment).
+
+Only accepted proposals become matches. Rejected proposals stay exceptions. The final report then passes structural validation and certification (`engine.certify`).
+
+The proposal engine is deterministic and rule-based. It does not use a language model.
+
+**Why `fuzzy_amount` proposals are generated and then rejected.** When a payment has no identifier evidence and exactly one free bank row fits the amount, fee limit and date window, the engine creates a `fuzzy_amount` proposal (confidence 0.50) so that a possible candidate is visible. Amount and date similarity is not sufficient evidence of transaction identity, so the verifier rejects every such proposal ("amount and date alone are not evidence") and the payment remains an exception.
+
 # Validation and certification
 
 Two separate questions, answered by two separate mechanisms.
@@ -186,12 +204,16 @@ Two separate questions, answered by two separate mechanisms.
 
 See [`docs/validation.md`](docs/validation.md) for every check, the test cases and the limits of the validation.
 
+# Exceptions and certification
+
+An exception does not automatically mean validation failure. A payment can remain unmatched because supporting evidence is missing or ambiguous, and the system keeps it visible for review. Certification evaluates separately whether the mandatory structural and evidence checks pass. A report can therefore be certified while open exceptions remain. Certification confirms that the required validation checks passed. It does not mean every payment was matched or settled.
+
 # Evaluation results
 
 Produced by `python evaluation/run_evaluation.py`; nothing here is typed by hand. Definitions: a payment is expected to match unless its planted category is `missing`, `big_diff`, `over_fee`, `date_far` or `typo3`. Correct match (TP): matched and expected to match. Incorrect match (FP): matched but expected to be an exception, or linked to the wrong bank row. Missed match (FN): reported as an exception but expected to match. Accuracy = (TP + TN) / total payments. Full tables, per-category breakdown and environment: [`docs/evaluation_results.md`](docs/evaluation_results.md).
 
 <!-- RESULTS:START -->
-| Measure | `2000` | `real` | `hard` |
+| Measure | 2k synthetic | 5k synthetic | stress test |
 |---|---|---|---|
 | Payment records | 2,000 | 5,000 | 1,460 |
 | Bank records | 2,040 | 5,263 | 1,420 |
@@ -204,11 +226,13 @@ Produced by `python evaluation/run_evaluation.py`; nothing here is typed by hand
 | F1 | 100.00% | 100.00% | 100.00% |
 | Accuracy | 100.00% | 100.00% | 100.00% |
 | Open exceptions | 110 | 302 | 320 |
-| Median processing time | 0.70 s | 2.22 s | 1.89 s |
+| Median processing time | 0.83 s | 2.22 s | 1.88 s |
 | Certification | AUTO-CERTIFIED | AUTO-CERTIFIED | AUTO-CERTIFIED |
 <!-- RESULTS:END -->
 
-- All data is synthetic and generated from the same plan as the answer keys. A perfect score on `2000` and `real` shows the engine does what it was designed to do on those patterns, not that real data will be as easy.
+> **Reading these results.** They measure agreement with controlled synthetic ground truth. The datasets and their answer keys share the same generation patterns, so the results demonstrate correctness on the tested scenarios, not generalisation to unseen real-world financial data.
+
+- All data is synthetic and generated from the same plan as the answer keys. A perfect score on the 2k and 5k synthetic sets shows the engine does what it was designed to do on those patterns, not that real data will be as easy.
 - The `hard` set is the stress test. It includes fees exactly on the 3% limit. An earlier version compared the fee in floating point inside `engine.propose`, which disagreed with the exact `Decimal` check at the boundary and blocked the report. The proposal step now uses `Decimal` as well, the `hard` set is certified, and the boundary is covered by `tests/test_fee_boundary.py` and `tests/test_engine_scenarios.py`.
 - Processing time is the median of repeated runs on one machine and includes a full second run used for the determinism check. Throughput on other machines will differ.
 - Not evaluated: real Razorpay or bank data, datasets above 5,000 payments, settlement files and balance files at scale (these are covered by unit tests only).
@@ -288,11 +312,12 @@ Committed data sets: `data/*_2000.csv` (2,000 payments), `data/*_real.csv` (5,00
 Short list; the full one is [`docs/limitations.md`](docs/limitations.md).
 
 - **No Razorpay API and no live bank connection.** Input is CSV files only.
-- **The proposal agent is rule-based, not a language model.** The text explaining an exception is a template.
+- **The proposal engine is deterministic and rule-based, not a language model.** The text explaining an exception is a template.
 - Synthetic data only; no real-world accuracy claim.
 - Matching is one payment to one bank row, plus settlement groups. Partial payments, refunds and chargebacks are not modelled.
 - A payment whose only problem is a date gap outside the window is labelled `amount_mismatch` with an amount-style reason.
 - No login. The reviewer name is self-declared. The audit log is a local, tamper-evident file.
+- The audit log is stored locally and hash-chained: each event includes the previous event's hash, so changes to the recorded chain are detected by `Log.verify`. It is tamper-evident, not immutable external audit storage.
 
 # Future improvements
 

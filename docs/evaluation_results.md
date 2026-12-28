@@ -8,7 +8,7 @@ Ground truth comes from the generators' answer keys. A payment is **expected to 
 
 | Term | Meaning |
 |---|---|
-| Correct match (TP) | Engine matched it and it was expected to match. Where the answer key identifies the bank row (2,000 and hard sets) the matched row must also be the right one. |
+| Correct match (TP) | Engine matched it and it was expected to match. Where the answer key identifies the bank row (2k synthetic and stress-test sets) the matched row must also be the right one. |
 | Incorrect match (FP) | Engine matched it, but it was expected to be an exception, or it was linked to the wrong bank row. |
 | Missed match (FN) | Engine reported an exception for a payment that was expected to match. |
 | Correct exception (TN) | Engine reported an exception and one was expected. |
@@ -19,7 +19,7 @@ Ground truth comes from the generators' answer keys. A payment is **expected to 
 
 The dashboard's "Exception precision / recall" cards use the exception class instead (they are shown below as exception-class precision and recall). Both are exact on a 0-error run, but they are different quantities.
 
-## Dataset `2000`
+## 2k synthetic (dataset `2000`)
 
 scripts/gen_2000.py, seed 2000. Planted: 100 fee differences, 80 date shifts, 50 missing, 40 duplicates, 60 id typos, 60 large differences, plus 50 orphan bank rows.
 
@@ -43,9 +43,9 @@ Files: `payments_2000.csv`, `bank_2000.csv`, `answer_key_2000.csv`
 | Accuracy | 100.00% = (1,890 + 110) / 2,000 |
 | Exception-class precision / recall | 100.00% / 100.00% |
 | Ground-truth level | payment status and the matched bank row |
-| Processing time (median of 5 runs) | 0.696 s (min 0.681, max 0.730) |
-| Stage time, match / verify | 0.271 s / 0.378 s |
-| Throughput | 2,873 payments per second |
+| Processing time (median of 5 runs) | 0.828 s (min 0.689, max 0.853) |
+| Stage time, match / verify | 0.293 s / 0.412 s |
+| Throughput | 2,414 payments per second |
 | Certification | AUTO-CERTIFIED |
 | Checks | 12 pass, 0 fail, 1 flagged, 2 not applicable |
 | Result hash | `118c54b52b5f3ada...` |
@@ -72,7 +72,7 @@ Planted category versus engine decision:
 | id_typo | 60 | 60 |
 | missing | 50 | 0 |
 
-## Dataset `real`
+## 5k synthetic (dataset `real`)
 
 scripts/gen_real.py, seed 7. Longer gateway-style ids, mixed price points, planted id typos, date shifts, missing entries and large differences.
 
@@ -96,9 +96,9 @@ Files: `payments_real.csv`, `bank_real.csv`, `answer_key_real.csv`
 | Accuracy | 100.00% = (4,698 + 302) / 5,000 |
 | Exception-class precision / recall | 100.00% / 100.00% |
 | Ground-truth level | payment status only (the answer key has no bank-row identity) |
-| Processing time (median of 5 runs) | 2.222 s (min 2.083, max 2.469) |
-| Stage time, match / verify | 0.884 s / 1.238 s |
-| Throughput | 2,251 payments per second |
+| Processing time (median of 5 runs) | 2.218 s (min 2.125, max 2.486) |
+| Stage time, match / verify | 0.884 s / 1.184 s |
+| Throughput | 2,254 payments per second |
 | Certification | AUTO-CERTIFIED |
 | Checks | 12 pass, 0 fail, 1 flagged, 2 not applicable |
 | Result hash | `5a2d9eac8f9ae9f4...` |
@@ -123,7 +123,7 @@ Planted category versus engine decision:
 | id_typo | 542 | 542 |
 | missing | 142 | 0 |
 
-## Dataset `hard`
+## stress test (dataset `hard`)
 
 scripts/gen_hard.py, seed 42. Stress set: 20 price points over 5 dates (many payments share amount and date), 1 to 3 id typos, fees exactly on the 3% limit, date gaps on and just past the 2-day window, 60 decoy bank rows.
 
@@ -147,9 +147,9 @@ Files: `payments_hard.csv`, `bank_hard.csv`, `answer_key_hard.csv`
 | Accuracy | 100.00% = (1,140 + 320) / 1,460 |
 | Exception-class precision / recall | 31.25% / 100.00% |
 | Ground-truth level | payment status and the matched bank row |
-| Processing time (median of 5 runs) | 1.892 s (min 1.855, max 1.968) |
-| Stage time, match / verify | 0.876 s / 0.976 s |
-| Throughput | 772 payments per second |
+| Processing time (median of 5 runs) | 1.884 s (min 1.854, max 1.891) |
+| Stage time, match / verify | 0.862 s / 0.985 s |
+| Throughput | 775 payments per second |
 | Certification | AUTO-CERTIFIED |
 | Checks | 12 pass, 0 fail, 1 flagged, 2 not applicable |
 | Result hash | `9bc41ed0fa60a953...` |

@@ -44,6 +44,8 @@ Proposals are examined in the order settlement, id_exact and id_tolerant, fuzzy_
 
 Accepted proposals become `matched`. A rejected one leaves the payment as an exception carrying the verifier's reason.
 
+Amount-and-date similarity is used only to identify a possible candidate for inspection. It is not sufficient evidence to establish transaction identity, so every `fuzzy_amount` proposal is deliberately rejected by the independent verifier and the payment remains an exception.
+
 ## 4. Result assembly (`engine.assemble`) and exception classes
 
 | Outcome | Status | Meaning |
