@@ -10,7 +10,6 @@ Razorpay AI Buildathon, Track 04 submission. Built in Python with pandas and Str
 - [Key features](#key-features)
 - [Demo video](#demo-video)
 - [Application screenshots](#application-screenshots)
-- [Interactive architecture](#interactive-architecture)
 - [System architecture](#system-architecture)
 - [Internal architecture](#internal-architecture)
 - [Reconciliation methodology](#reconciliation-methodology)
@@ -88,24 +87,6 @@ Renders of the architecture explorer's own graphs (headless Chromium, not full a
 | Interactive workflow | Transaction explorer |
 |---|---|
 | ![Workflow](docs/images/screenshots/components/interactive_workflow.png) | ![Transaction explorer](docs/images/screenshots/components/transaction_explorer.png) |
-
-# Interactive architecture
-
-GitHub cannot run JavaScript inside a README, so the interactive views are published as a small static site with GitHub Pages.
-
-**Open them live: https://sneham7568-lab.github.io/ai-finance-controller/**
-
-[![Interactive workflow](docs/images/screenshots/components/interactive_workflow.png)](https://sneham7568-lab.github.io/ai-finance-controller/interactive/workflow.html)
-
-| View | What you can do |
-|---|---|
-| [Interactive workflow](https://sneham7568-lab.github.io/ai-finance-controller/interactive/workflow.html) | Click a stage to see the function that implements it |
-| [Code architecture](https://sneham7568-lab.github.io/ai-finance-controller/interactive/code_architecture.html) | Drag, zoom and search the files, functions and calls found by scanning this repository |
-| [Validation pipeline](https://sneham7568-lab.github.io/ai-finance-controller/interactive/validation_pipeline.html) | Click a step for its evidence, or the gate for the certification rule |
-| [Transaction explorer](https://sneham7568-lab.github.io/ai-finance-controller/interactive/transaction_explorer.html) | See a payment beside its bank entry and the checks that cover it |
-| [Processing replay](https://sneham7568-lab.github.io/ai-finance-controller/interactive/processing_replay.html) | Watch matched records and exceptions accumulate |
-
-The pages are the same viewer the Streamlit app uses (`about/widget.py`) and show a real run of the engine on `data/payments_2000.csv`. They work offline too: open `docs/index.html` from a clone. Rebuild them with `python scripts/export_interactive.py`.
 
 # System architecture
 
