@@ -1,5 +1,7 @@
 # AI Finance Controller
 
+![CI](https://github.com/sneham7568-lab/ai-finance-controller/actions/workflows/tests.yml/badge.svg) ![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![Streamlit](https://img.shields.io/badge/built%20with-Streamlit-FF4B4B) ![License](https://img.shields.io/badge/license-see%20LICENSE-lightgrey)
+
 **Intelligent payment reconciliation and validation: an agent proposes matches, a separate verifier proves them, and a certification gate decides whether the report is sound.**
 
 Razorpay AI Buildathon, Track 04 submission. Built in Python with pandas and Streamlit. About 550 lines of reconciliation engine, a Streamlit application, an architecture explorer built from the repository's own source, and a hash-chained audit log.
@@ -189,7 +191,7 @@ See [`docs/validation.md`](docs/validation.md) for every check, the test cases a
 Produced by `python evaluation/run_evaluation.py`; nothing here is typed by hand. Definitions: a payment is expected to match unless its planted category is `missing`, `big_diff`, `over_fee`, `date_far` or `typo3`. Correct match (TP): matched and expected to match. Incorrect match (FP): matched but expected to be an exception, or linked to the wrong bank row. Missed match (FN): reported as an exception but expected to match. Accuracy = (TP + TN) / total payments. Full tables, per-category breakdown and environment: [`docs/evaluation_results.md`](docs/evaluation_results.md).
 
 <!-- RESULTS:START -->
-| Measure | `2000` | `real` | `hard` |
+| Measure | `2000` | `real` (5k synthetic) | `hard` |
 |---|---|---|---|
 | Payment records | 2,000 | 5,000 | 1,460 |
 | Bank records | 2,040 | 5,263 | 1,420 |
