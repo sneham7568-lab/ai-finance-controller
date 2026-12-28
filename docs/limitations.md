@@ -19,11 +19,14 @@ Honest list, grouped by kind. Items marked "test" are pinned by an automated tes
 - Settlement credits are recognised by a bank reference starting with `SETL`.
 - A bank credit above the payment is never treated as a fee.
 
-## Known defects (documented, not fixed in this change)
+## Known defects
 
-1. **Fee limit on the exact boundary (test).** `engine.propose` compares the fee gap in floating point; `engine.verify_proposals` and the validation suite use `Decimal`. For some amounts (for example Rs 299 paid, Rs 290.03 credited, exactly 3%) the float comparison fails and the payment is reported as `amount_mismatch`, while the Decimal check says it is within the limit. The check "Reported exceptions re-confirmed" then fails and the report is BLOCKED. The safety net works; the proposer should use `Decimal` too. The `hard` evaluation set exposes it.
-2. **Date-only gaps carry an amount-style label (test).** A same-id credit with the right amount but a date outside the window is classified `amount_mismatch`, and the reason reads like "Bank credit is Rs 0.00 over (0.0%), beyond the fee limit". The status (exception) is correct; the label and text are misleading.
-3. **Fixed during documentation work:** `engine.verify_proposals` raised `KeyError` when no proposal was made at all (for example a single payment with only ambiguous candidates). A guard now returns an empty table with the expected columns. Results on all committed data sets are byte-identical before and after (same result hash). Regression test: `test_run_with_no_proposals_does_not_crash`.
+1. **Date-only gaps carry an amount-style label (test).** A same-id credit with the right amount but a date outside the window is classified `amount_mismatch`, and the reason reads like "Bank credit is Rs 0.00 over (0.0%), beyond the fee limit". The status (exception) is correct; the label and text are misleading.
+
+## Fixed defects
+
+- **Fee limit on the exact boundary.** `engine.propose` used to compare the fee gap in floating point while the verifier used `Decimal`, so a fee exactly on the 3% limit (for example Rs 299 paid, Rs 290.03 credited) was reported as `amount_mismatch` and the report was BLOCKED. The proposal step now makes the same `Decimal` decision as the verifier. The `hard` set is certified, and the boundary is covered by `tests/test_fee_boundary.py` and `FeeBoundary` in `tests/test_engine_scenarios.py` (exactly on, just inside and just outside the limit). The earlier results are kept in `evaluation/results_before_decimal_fix/` for comparison.
+- **No-proposal crash.** `engine.verify_proposals` raised `KeyError` when no proposal was made at all (for example a single payment with only ambiguous candidates). A guard now returns an empty table with the expected columns. Results on all committed data sets are byte-identical before and after (same result hash). Regression test: `test_run_with_no_proposals_does_not_crash`.
 
 ## Interface limitations
 

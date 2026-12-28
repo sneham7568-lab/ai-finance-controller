@@ -191,25 +191,25 @@ See [`docs/validation.md`](docs/validation.md) for every check, the test cases a
 Produced by `python evaluation/run_evaluation.py`; nothing here is typed by hand. Definitions: a payment is expected to match unless its planted category is `missing`, `big_diff`, `over_fee`, `date_far` or `typo3`. Correct match (TP): matched and expected to match. Incorrect match (FP): matched but expected to be an exception, or linked to the wrong bank row. Missed match (FN): reported as an exception but expected to match. Accuracy = (TP + TN) / total payments. Full tables, per-category breakdown and environment: [`docs/evaluation_results.md`](docs/evaluation_results.md).
 
 <!-- RESULTS:START -->
-| Measure | `2000` | `real` (5k synthetic) | `hard` |
+| Measure | `2000` | `real` | `hard` |
 |---|---|---|---|
 | Payment records | 2,000 | 5,000 | 1,460 |
 | Bank records | 2,040 | 5,263 | 1,420 |
-| Correct matches (TP) | 1,890 | 4,698 | 1,137 |
+| Correct matches (TP) | 1,890 | 4,698 | 1,140 |
 | Incorrect matches (FP) | 0 | 0 | 0 |
-| Missed matches (FN) | 0 | 0 | 3 |
+| Missed matches (FN) | 0 | 0 | 0 |
 | Correct exceptions (TN) | 110 | 302 | 320 |
 | Precision | 100.00% | 100.00% | 100.00% |
-| Recall | 100.00% | 100.00% | 99.74% |
-| F1 | 100.00% | 100.00% | 99.87% |
-| Accuracy | 100.00% | 100.00% | 99.79% |
-| Open exceptions | 110 | 302 | 323 |
-| Median processing time | 0.39 s | 1.13 s | 1.07 s |
-| Certification | AUTO-CERTIFIED | AUTO-CERTIFIED | BLOCKED |
+| Recall | 100.00% | 100.00% | 100.00% |
+| F1 | 100.00% | 100.00% | 100.00% |
+| Accuracy | 100.00% | 100.00% | 100.00% |
+| Open exceptions | 110 | 302 | 320 |
+| Median processing time | 0.70 s | 2.22 s | 1.89 s |
+| Certification | AUTO-CERTIFIED | AUTO-CERTIFIED | AUTO-CERTIFIED |
 <!-- RESULTS:END -->
 
 - All data is synthetic and generated from the same plan as the answer keys. A perfect score on `2000` and `real` shows the engine does what it was designed to do on those patterns, not that real data will be as easy.
-- The `hard` set is the stress test. It includes fees exactly on the 3% limit, and the engine reports `BLOCKED` on it. The cause is a floating-point comparison in `engine.propose` that disagrees with the exact `Decimal` check at the boundary; the independent check catches it and blocks the report instead of certifying a wrong exception. This is documented in [`docs/limitations.md`](docs/limitations.md) and pinned by `tests/test_engine_scenarios.py`.
+- The `hard` set is the stress test. It includes fees exactly on the 3% limit. An earlier version compared the fee in floating point inside `engine.propose`, which disagreed with the exact `Decimal` check at the boundary and blocked the report. The proposal step now uses `Decimal` as well, the `hard` set is certified, and the boundary is covered by `tests/test_fee_boundary.py` and `tests/test_engine_scenarios.py`.
 - Processing time is the median of repeated runs on one machine and includes a full second run used for the determinism check. Throughput on other machines will differ.
 - Not evaluated: real Razorpay or bank data, datasets above 5,000 payments, settlement files and balance files at scale (these are covered by unit tests only).
 
@@ -292,12 +292,10 @@ Short list; the full one is [`docs/limitations.md`](docs/limitations.md).
 - Synthetic data only; no real-world accuracy claim.
 - Matching is one payment to one bank row, plus settlement groups. Partial payments, refunds and chargebacks are not modelled.
 - A payment whose only problem is a date gap outside the window is labelled `amount_mismatch` with an amount-style reason.
-- Fee comparison in `engine.propose` uses floating point, so a fee exactly on the limit can be misclassified; the Decimal check then blocks the report.
 - No login. The reviewer name is self-declared. The audit log is a local, tamper-evident file.
 
 # Future improvements
 
-- Compare the fee limit in `Decimal` inside `engine.propose` so the proposal step agrees with the verifier at the boundary.
 - Give date-only gaps their own outcome label and reason.
 - Add Razorpay settlement and payment API ingestion.
 - Support partial payments, refunds and many-to-one matches.

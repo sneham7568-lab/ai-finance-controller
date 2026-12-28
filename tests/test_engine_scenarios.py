@@ -198,19 +198,28 @@ class CertificationPaths(unittest.TestCase):
         self.assertEqual(run(pays, bank, None, bad)["status"], "BLOCKED")
 
 
-class KnownDefects(unittest.TestCase):
-    def test_fee_limit_exactly_on_the_boundary_is_caught_by_the_decimal_check(self):
-        """299.00 paid, 290.03 credited: the gap Rs 8.97 equals 3% of 299 exactly, so the Decimal verifier treats it as inside the limit.
+class FeeBoundary(unittest.TestCase):
+    """The 3% fee limit is decided in Decimal by both the proposal stage and the verifier."""
 
-        The proposal step compares in floating point, where 0.03 * 299 is slightly below 8.97, so it reports an amount mismatch.
-        The independent Decimal check disagrees and the report is BLOCKED instead of being certified with a wrong exception.
-        This test pins that behaviour. If propose() is later moved to Decimal, the payment will match and this test should change.
-        See docs/limitations.md.
-        """
+    def test_fee_exactly_at_the_limit_matches(self):
+        # 299.00 paid, 290.03 credited: gap Rs 8.97 is exactly 3% of 299.
         o = run(pay(("P1ABCDEFGH", 299.0, DAY)), pay(("P1ABCDEFGH", 290.03, DAY)))
+        self.assertEqual(row(o, "P1ABCDEFGH")["outcome"], "tolerant")
+        self.assertEqual(row(o, "P1ABCDEFGH")["status"], "matched")
+        self.assertNotEqual(check(o, "Reported exceptions re-confirmed"), "FAIL")
+        self.assertNotEqual(o["status"], "BLOCKED")
+
+    def test_fee_just_inside_the_limit_matches(self):
+        o = run(pay(("P1ABCDEFGH", 299.0, DAY)), pay(("P1ABCDEFGH", 290.04, DAY)))
+        self.assertEqual(row(o, "P1ABCDEFGH")["status"], "matched")
+        self.assertNotEqual(o["status"], "BLOCKED")
+
+    def test_fee_just_outside_the_limit_is_an_exception_and_not_blocked(self):
+        # Gap Rs 8.98 is one paisa above 3% of 299.
+        o = run(pay(("P1ABCDEFGH", 299.0, DAY)), pay(("P1ABCDEFGH", 290.02, DAY)))
         self.assertEqual(row(o, "P1ABCDEFGH")["outcome"], "amount_mismatch")
-        self.assertEqual(check(o, "Reported exceptions re-confirmed"), "FAIL")
-        self.assertEqual(o["status"], "BLOCKED")
+        self.assertNotEqual(check(o, "Reported exceptions re-confirmed"), "FAIL")
+        self.assertNotEqual(o["status"], "BLOCKED")
 
     def test_boundary_amounts_that_are_exact_in_floating_point_match(self):
         o = run(pay(("P1ABCDEFGH", 1000.0, DAY)), pay(("P1ABCDEFGH", 970.0, DAY)))

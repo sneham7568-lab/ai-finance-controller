@@ -26,7 +26,7 @@ Definitions (also written into `docs/evaluation_results.md`):
 - Precision = TP / (TP + FP). Recall = TP / (TP + FN). F1 = 2PR / (P + R). Accuracy = (TP + TN) / total payments.
 - The dashboard's "Exception precision / recall" cards use the exception class instead, via `engine.key_metrics`. Both are reported.
 
-What the evaluation has shown so far: on `2000` and `real` the engine agrees with the key on every payment. On `hard`, three payments sit exactly on the 3% fee limit (for example Rs 299 paid, Rs 290.03 credited) and are reported as exceptions although the key says they should match. The report is then BLOCKED, because the Decimal check "Reported exceptions re-confirmed" disagrees with the float comparison in `engine.propose`. That is the verification layer doing its job, and it is also a defect to fix (see [limitations.md](limitations.md)). Current counts are in [evaluation_results.md](evaluation_results.md).
+What the evaluation has shown: on `2000`, `real` and `hard` the engine agrees with the key on every payment and the report is certified. The `hard` set includes payments exactly on the 3% fee limit (for example Rs 299 paid, Rs 290.03 credited). An earlier version of the proposal step compared fees in floating point and reported them as exceptions, and the Decimal check blocked the report. The proposal step now uses `Decimal`, so these payments match. Current counts are in [evaluation_results.md](evaluation_results.md).
 
 ## B. Structural validation
 
@@ -75,7 +75,7 @@ flowchart LR
 
 | File | Covers |
 |---|---|
-| `tests/test_engine_scenarios.py` | Exact match; fee inside and outside the limit; bank credit above the payment; rule setting changes the limit; date gap inside and outside the window; missing bank record; missing payment (orphan bank row); duplicate bank row; one-edit id typo; amount and date alone never match; id beyond 2 edits; ambiguous candidates (referred); no proposals at all (regression); value conservation in Decimal; bank rows in exactly one bucket; deterministic hash; `certify` for each state; settlement correct, wrong total, unexplained credit; balance continuity break; the fee-boundary defect |
+| `tests/test_engine_scenarios.py` | Exact match; fee inside and outside the limit; bank credit above the payment; rule setting changes the limit; date gap inside and outside the window; missing bank record; missing payment (orphan bank row); duplicate bank row; one-edit id typo; amount and date alone never match; id beyond 2 edits; ambiguous candidates (referred); no proposals at all (regression); value conservation in Decimal; bank rows in exactly one bucket; deterministic hash; `certify` for each state; settlement correct, wrong total, unexplained credit; balance continuity break; the fee limit exactly on, just inside and just outside the boundary (`tests/test_fee_boundary.py`) |
 | `tests/test_evaluation.py` | The scoring function on hand-computed fixtures: counts, precision, recall, F1, accuracy, wrong-row detection, incomplete answer key |
 | `tests/test_app.py` | Every page runs with and without data; run stores real results; navigation model; status block comes only from state; failed runs and reviews are logged; tampering with the log is detected |
 | `tests/test_about.py`, `tests/test_about_extra.py` | Architecture scanner, graphs, widget JavaScript, walkthrough numbers, two-sided graph, validation pipeline, exception explorer, browser smoke test (skipped without playwright) |

@@ -96,6 +96,11 @@ def explain(kind, **k):
     return ""
 
 
+def _fee_ok(diff, amount, fee_pct):
+    """Fee gap within the limit, in Decimal (same arithmetic as the verifier)."""
+    return D(0) <= D(diff) <= D(fee_pct) / 100 * D(amount)
+
+
 def propose(pay, bank, settle, p):
     fee, win, pre = p["fee_pct"], p["day_window"], p["settle_prefix"]
     props, cls = [], {}
@@ -122,7 +127,7 @@ def propose(pay, bank, settle, p):
             rid = by_id[r.payment_id]
             diff = round(r.amount - brow.at[rid, "amount"], 2)
             days = abs((r.date - brow.at[rid, "date"]).days)
-            if 0 <= diff <= fee / 100 * r.amount and days <= win:
+            if _fee_ok(diff, r.amount, fee) and days <= win:
                 exact = diff == 0 and days == 0
                 props.append(dict(kind="id_exact" if exact else "id_tolerant", payment_ids=[r.payment_id],
                                   bank_row=rid, settlement_id="", confidence=0.99 if exact else 0.97,
@@ -141,8 +146,9 @@ def propose(pay, bank, settle, p):
     def cands(r):
         dif = np.round(r.amount - fa, 2)
         dd = np.abs((fd - np.datetime64(r.date, "D")).astype(int))
-        ok = (dif >= 0) & (dif <= fee / 100 * r.amount) & (dd <= win)
-        return [(fr[i], fi[i], dif[i], dd[i]) for i in np.flatnonzero(ok) if fr[i] not in used_b]
+        ok = (dif >= 0) & (dif <= fee / 100 * r.amount + 0.005) & (dd <= win)
+        return [(fr[i], fi[i], dif[i], dd[i]) for i in np.flatnonzero(ok)
+                if fr[i] not in used_b and _fee_ok(float(dif[i]), r.amount, fee)]
 
     # 1) every pending payment: which fitting bank rows carry id evidence (<= 2 edits)?
     edges, rest = {}, []

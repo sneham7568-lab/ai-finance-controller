@@ -1,10 +1,10 @@
 {
   "env": {
-    "python": "3.12.14",
-    "pandas": "2.2.3",
+    "python": "3.10.10",
+    "pandas": "2.3.2",
     "numpy": "1.26.4",
-    "platform": "Linux-6.1.155-x86_64-with-glibc2.43",
-    "cpu": 2
+    "platform": "Windows-10-10.0.26300-SP0",
+    "cpu": 16
   },
   "results": [
     {
@@ -88,16 +88,16 @@
         "FLAG": 1,
         "N/A": 2
       },
-      "result_sha256": "64f888a0032e39fab5ee0fdd52a3a1f1bc553f5d23343cc5d83f1057e1ba4aa1",
+      "result_sha256": "118c54b52b5f3ada856e7b9294404167670efa941b86af9a8586262d7abffb5a",
       "timing": {
         "repeats": 5,
-        "wall_median": 0.3872122120228596,
-        "wall_min": 0.357645828044042,
-        "wall_max": 0.39087311702314764,
-        "match_median": 0.13483473501401022,
-        "verify_median": 0.22191130596911535
+        "wall_median": 0.6961608999999953,
+        "wall_min": 0.6810281999996732,
+        "wall_max": 0.7295371999998679,
+        "match_median": 0.27117980000002717,
+        "verify_median": 0.37781079999967915
       },
-      "throughput": 5165.126351650106
+      "throughput": 2872.899066868038
     },
     {
       "dataset": "real",
@@ -172,16 +172,16 @@
         "FLAG": 1,
         "N/A": 2
       },
-      "result_sha256": "53529115db7f21caaeda0e3e23d8790e5a152f2efe86c4e9dfe367feb5cb4a1f",
+      "result_sha256": "5a2d9eac8f9ae9f461c1260bc3f27d35f82b1aef40cd71e402a8c232ac1dc8e6",
       "timing": {
         "repeats": 5,
-        "wall_median": 1.1309387760120444,
-        "wall_min": 1.0952337150229141,
-        "wall_max": 1.1393540510325693,
-        "match_median": 0.4414247529930435,
-        "verify_median": 0.6263369609951042
+        "wall_median": 2.2217030000001614,
+        "wall_min": 2.0833764999997584,
+        "wall_max": 2.4687028999996983,
+        "match_median": 0.8844904000006863,
+        "verify_median": 1.2381760999996914
       },
-      "throughput": 4421.1058158525375
+      "throughput": 2250.5258353612685
     },
     {
       "dataset": "hard",
@@ -195,30 +195,30 @@
       "bank_rows": 1420,
       "duplicate_bank_rows": 0,
       "orphan_bank_rows": 120,
-      "matched": 1137,
-      "exceptions": 323,
+      "matched": 1140,
+      "exceptions": 320,
       "outcomes": {
         "exact": 600,
-        "tolerant": 287,
+        "tolerant": 290,
         "fuzzy_id": 250,
-        "amount_mismatch": 163,
-        "missing": 160
+        "missing": 160,
+        "amount_mismatch": 160
       },
       "bank_buckets": {
-        "matched": 1137,
-        "mismatch": 163,
+        "matched": 1140,
+        "mismatch": 160,
         "orphan": 120
       },
       "score": {
         "total": 1460,
-        "tp": 1137,
+        "tp": 1140,
         "fp": 0,
-        "fn": 3,
+        "fn": 0,
         "tn": 320,
         "precision": 1.0,
-        "recall": 0.9973684210526316,
-        "f1": 0.9986824769433464,
-        "accuracy": 0.9979452054794521,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
         "pair_level": "key-column",
         "by_category": {
           "date_edge": {
@@ -231,7 +231,7 @@
           },
           "edge_fee": {
             "n": 40,
-            "matched": 37
+            "matched": 40
           },
           "exact": {
             "n": 600,
@@ -265,26 +265,26 @@
         "wrong_pairs": 0
       },
       "exception_class": {
-        "precision": 0.30959752321981426,
+        "precision": 0.3125,
         "recall": 1.0
       },
-      "certification": "BLOCKED",
+      "certification": "AUTO-CERTIFIED",
       "checks": {
-        "PASS": 11,
-        "FAIL": 1,
+        "PASS": 12,
+        "FAIL": 0,
         "FLAG": 1,
         "N/A": 2
       },
-      "result_sha256": "b3bdc03a8b64695c32a5f6871a4950a9a86d87762cc111d098c81e52e529b82d",
+      "result_sha256": "9bc41ed0fa60a9531da8d64bbb485c431b138eeda057b82bef5e118641f148bb",
       "timing": {
         "repeats": 5,
-        "wall_median": 1.0717761020059697,
-        "wall_min": 1.0019552810117602,
-        "wall_max": 1.0823603959870525,
-        "match_median": 0.49134312698151916,
-        "verify_median": 0.5492722709896043
+        "wall_median": 1.892106999999669,
+        "wall_min": 1.8553656000003684,
+        "wall_max": 1.9677639999999883,
+        "match_median": 0.8755961999995634,
+        "verify_median": 0.9763098000003083
       },
-      "throughput": 1362.2248128759527
+      "throughput": 771.6265517754839
     }
   ]
 }

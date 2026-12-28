@@ -43,12 +43,12 @@ Files: `payments_2000.csv`, `bank_2000.csv`, `answer_key_2000.csv`
 | Accuracy | 100.00% = (1,890 + 110) / 2,000 |
 | Exception-class precision / recall | 100.00% / 100.00% |
 | Ground-truth level | payment status and the matched bank row |
-| Processing time (median of 5 runs) | 0.387 s (min 0.358, max 0.391) |
-| Stage time, match / verify | 0.135 s / 0.222 s |
-| Throughput | 5,165 payments per second |
+| Processing time (median of 5 runs) | 0.696 s (min 0.681, max 0.730) |
+| Stage time, match / verify | 0.271 s / 0.378 s |
+| Throughput | 2,873 payments per second |
 | Certification | AUTO-CERTIFIED |
 | Checks | 12 pass, 0 fail, 1 flagged, 2 not applicable |
-| Result hash | `64f888a0032e39fa...` |
+| Result hash | `118c54b52b5f3ada...` |
 
 Exceptions by outcome:
 
@@ -96,12 +96,12 @@ Files: `payments_real.csv`, `bank_real.csv`, `answer_key_real.csv`
 | Accuracy | 100.00% = (4,698 + 302) / 5,000 |
 | Exception-class precision / recall | 100.00% / 100.00% |
 | Ground-truth level | payment status only (the answer key has no bank-row identity) |
-| Processing time (median of 5 runs) | 1.131 s (min 1.095, max 1.139) |
-| Stage time, match / verify | 0.441 s / 0.626 s |
-| Throughput | 4,421 payments per second |
+| Processing time (median of 5 runs) | 2.222 s (min 2.083, max 2.469) |
+| Stage time, match / verify | 0.884 s / 1.238 s |
+| Throughput | 2,251 payments per second |
 | Certification | AUTO-CERTIFIED |
 | Checks | 12 pass, 0 fail, 1 flagged, 2 not applicable |
-| Result hash | `53529115db7f21ca...` |
+| Result hash | `5a2d9eac8f9ae9f4...` |
 
 Exceptions by outcome:
 
@@ -135,34 +135,34 @@ Files: `payments_hard.csv`, `bank_hard.csv`, `answer_key_hard.csv`
 | Bank records | 1,420 |
 | Duplicate bank rows (kept out of matching) | 0 |
 | Orphan bank rows (no payment) | 120 |
-| Matched automatically | 1,137 (77.9%) |
-| Open exceptions | 323 |
-| Correct matches (TP) | 1,137 |
+| Matched automatically | 1,140 (78.1%) |
+| Open exceptions | 320 |
+| Correct matches (TP) | 1,140 |
 | Incorrect matches (FP) | 0 |
-| Missed matches (FN) | 3 |
+| Missed matches (FN) | 0 |
 | Correct exceptions (TN) | 320 |
 | Precision | 100.00% |
-| Recall | 99.74% |
-| F1 | 99.87% |
-| Accuracy | 99.79% = (1,137 + 320) / 1,460 |
-| Exception-class precision / recall | 30.96% / 100.00% |
+| Recall | 100.00% |
+| F1 | 100.00% |
+| Accuracy | 100.00% = (1,140 + 320) / 1,460 |
+| Exception-class precision / recall | 31.25% / 100.00% |
 | Ground-truth level | payment status and the matched bank row |
-| Processing time (median of 5 runs) | 1.072 s (min 1.002, max 1.082) |
-| Stage time, match / verify | 0.491 s / 0.549 s |
-| Throughput | 1,362 payments per second |
-| Certification | BLOCKED |
-| Checks | 11 pass, 1 fail, 1 flagged, 2 not applicable |
-| Result hash | `b3bdc03a8b64695c...` |
+| Processing time (median of 5 runs) | 1.892 s (min 1.855, max 1.968) |
+| Stage time, match / verify | 0.876 s / 0.976 s |
+| Throughput | 772 payments per second |
+| Certification | AUTO-CERTIFIED |
+| Checks | 12 pass, 0 fail, 1 flagged, 2 not applicable |
+| Result hash | `9bc41ed0fa60a953...` |
 
 Exceptions by outcome:
 
 | Outcome | Count |
 |---|---|
 | exact | 600 |
-| tolerant | 287 |
+| tolerant | 290 |
 | fuzzy_id | 250 |
-| amount_mismatch | 163 |
 | missing | 160 |
+| amount_mismatch | 160 |
 
 Planted category versus engine decision:
 
@@ -170,7 +170,7 @@ Planted category versus engine decision:
 |---|---|---|
 | date_edge | 100 | 100 |
 | date_far | 60 | 0 |
-| edge_fee | 40 | 37 |
+| edge_fee | 40 | 40 |
 | exact | 600 | 600 |
 | fee_diff | 150 | 150 |
 | missing | 100 | 0 |
@@ -181,8 +181,8 @@ Planted category versus engine decision:
 
 ## Environment
 
-- Python 3.12.14, pandas 2.2.3, numpy 1.26.4
-- Linux-6.1.155-x86_64-with-glibc2.43, 2 logical CPUs
+- Python 3.10.10, pandas 2.3.2, numpy 1.26.4
+- Windows-10-10.0.26300-SP0, 16 logical CPUs
 - Timings depend on the machine; counts and hashes do not.
 
 ## What this does not show

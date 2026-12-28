@@ -13,8 +13,8 @@
     "bank": "a23fa7f6cdeb2eed0e11bd40492217f27ae34aef9403156ccbcc72993da02335",
     "rules": "553b6cd87537651a4bc2bdeb8c4fd2923fac9d9e1130095d1c3dd6fc5145ea46"
   },
-  "result_sha256": "64f888a0032e39fab5ee0fdd52a3a1f1bc553f5d23343cc5d83f1057e1ba4aa1",
-  "proposals_sha256": "f1966cc23986e28ef1f14cb1308e59cb0033179f982781fdafda256a1e3ebed0",
+  "result_sha256": "118c54b52b5f3ada856e7b9294404167670efa941b86af9a8586262d7abffb5a",
+  "proposals_sha256": "e0c145f4e2f1ef10e9c322a9b165d7521f7c23d2938ed0c3fb1e86d46667bcee",
   "counts": {
     "payments": 2000,
     "matched": 1890,
@@ -130,7 +130,7 @@
       "check": "Re-running everything from the same inputs gives identical output hash",
       "severity": "critical",
       "status": "PASS",
-      "detail": "SHA-256 64f888a0032e39fa...",
+      "detail": "SHA-256 118c54b52b5f3ada...",
       "failed": ""
     },
     {
@@ -142,5 +142,5 @@
       "failed": ""
     }
   ],
-  "certificate_sha256": "3747687d2a8cef83559e51df68be32540dd981081fdff043d3ef2a8abb2a212b"
+  "certificate_sha256": "5b4dd49e7d0db4b363eb15060d1f720d719400676c2dbfae76be24c1213a409c"
 }
