@@ -61,11 +61,8 @@ Suggested journal entries are proposals only. Nothing is posted anywhere.
 
 [![Watch the 5-minute pitch](docs/images/video_thumbnail.png)](https://github.com/sneham7568-lab/ai-finance-controller/REPLACE-WITH-VIDEO-URL)
 
-> **Placeholder:** replace the link above with the unlisted video URL, then delete this note.
-
 # Application screenshots
 
-Taken from the running application. Capture instructions are in [`docs/images/screenshots/README.md`](docs/images/screenshots/README.md).
 
 | Dashboard | Data upload |
 |---|---|
@@ -117,13 +114,6 @@ flowchart LR
 
 The order differs slightly from a textbook pipeline: required-column validation happens in the app before the engine normalises values. More detail in [`docs/architecture.md`](docs/architecture.md).
 
-### The workflow in the running application
-
-![Interactive workflow](docs/images/screenshots/interactive_workflow.png)
-
-*About & Architecture > Interactive Workflow. Every stage is clickable and shows the function that implements it. The counts on the outcome nodes come from the run being displayed.*
-
-
 # Transaction workflow
 
 The Transaction Explorer follows one payment from the Razorpay record to the bank statement to the final report. It shows the two records side by side, compares reference, amount and date, explains the result in plain language, and lists the five processing steps and the validation checks that cover that payment.
@@ -166,7 +156,7 @@ A short version; the full rules are in [`docs/methodology.md`](docs/methodology.
 3. **Verify.** Each proposal is re-checked in `Decimal`: fee gap, date gap, id identity or closeness, one-to-one use, and for settlements the sum of amount minus fee against the bank credit.
 4. **Classify** what is left: `missing`, `amount_mismatch`, `referred` (equal candidates) or `settlement_mismatch`.
 
-![Matching decision flowchart](docs/images/matching_decision.png)
+![Matching decision flowchart](docs/images/matching_decision_flow.png)
 
 # Validation and certification
 
