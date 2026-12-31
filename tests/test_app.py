@@ -17,7 +17,9 @@ def run_app(page, pre=None, pick=None, keep=False):
     for m in [k for k in sys.modules if k in ("ui", "audit") or k.startswith("about")]:
         del sys.modules[m]
     st = fake_streamlit.install(pick or {})
-    st.session_state.update(page=page, page_init=True)
+    st.session_state.update(page=page, page_init=True,
+                            user=dict(username="tester", role="admin"),
+                            reviewer="tester", _reviewer_logged="tester")
     st.session_state.update(pre or {})
     src = (ROOT / "app.py").read_text(encoding="utf-8")
     g = {"__name__": "__main__", "__file__": str(ROOT / "app.py")}

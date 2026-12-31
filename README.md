@@ -6,6 +6,8 @@
 
 Razorpay AI Buildathon, Track 04 submission. Built in Python with pandas and Streamlit. It includes a reconciliation engine, a Streamlit application, an architecture explorer built from the repository's own source, and a tamper-evident, hash-chained audit log.
 
+**Scope of AI.** Matching, verification and certification are deterministic, rule-based and fully explainable. No LLM or machine-learning model performs the matching. "AI-assisted" refers to the guided review workflow and decision support around it, and a human decides every exception.
+
 ### Table of contents
 
 - [Overview](#overview)
@@ -208,11 +210,13 @@ Produced by `python evaluation/run_evaluation.py`; nothing here is typed by hand
 | F1 | 100.00% | 100.00% | 100.00% |
 | Accuracy | 100.00% | 100.00% | 100.00% |
 | Open exceptions | 110 | 302 | 320 |
-| Median processing time | 0.73 s | 2.27 s | 2.06 s |
+| Median processing time | 0.75 s | 2.33 s | 2.05 s |
 | Certification | AUTO-CERTIFIED | AUTO-CERTIFIED | AUTO-CERTIFIED |
 <!-- RESULTS:END -->
 
 > **Reading these results.** They measure agreement with controlled synthetic ground truth. The datasets and their answer keys share the same generation patterns, so the results demonstrate correctness on the tested scenarios, not generalisation to unseen real-world financial data.
+
+These results establish deterministic correctness against the defined test scenarios; they should not be interpreted as demonstrated accuracy on unseen production financial data.
 
 - All data is synthetic and generated from the same plan as the answer keys. A perfect score on the 2k and 5k synthetic sets shows the engine does what it was designed to do on those patterns, not that real data will be as easy.
 - The `hard` set is the stress test. It includes fees exactly on the 3% limit. An earlier version compared the fee in floating point inside `engine.propose`, which disagreed with the exact `Decimal` check at the boundary and blocked the report. The proposal step now uses `Decimal` as well, the `hard` set is certified, and the boundary is covered by `tests/test_fee_boundary.py` and `tests/test_engine_scenarios.py`.

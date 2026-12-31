@@ -74,7 +74,7 @@ def id_dist(a, b):
 
 
 def explain(kind, **k):
-    """Root-cause text. This is the slot where an LLM can be plugged in later."""
+    """Root-cause text. Deterministic text today; a possible future extension point."""
     if kind == "missing":
         t = "No bank credit with this ID and no candidate with matching evidence. Likely not yet settled, failed, or refunded."
         if k.get("n"):
