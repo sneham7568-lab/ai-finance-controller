@@ -120,6 +120,8 @@ The order differs slightly from a textbook pipeline: required-column validation 
 
 # Transaction workflow
 
+![Transaction flow](docs/images/transaction-flow.gif)
+
 The Transaction Explorer follows one payment from the Razorpay record to the bank statement to the final report. It shows the two records side by side, compares reference, amount and date, explains the result in plain language, and lists the five processing steps and the validation checks that cover that payment.
 
 ![Transaction explorer](docs/images/screenshots/transaction_explorer.png)
@@ -133,6 +135,8 @@ An interactive two-sided graph shows the same rows as connected nodes (green: ma
 ![Two-sided reconciliation graph](docs/images/screenshots/transaction_graph.png)
 
 # Internal architecture
+
+![Internal architecture](docs/images/code-architecture.gif)
 
 | File | Responsibility | Inputs | Outputs |
 |---|---|---|---|

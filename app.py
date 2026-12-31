@@ -10,8 +10,10 @@ import pandas as pd
 import streamlit as st
 
 import audit
+import auth
 import engine
 import ui
+
 
 st.set_page_config(page_title="AI Finance Controller", page_icon=":material/sync_alt:", layout="wide", initial_sidebar_state="expanded")
 ui.inject_css()
@@ -22,6 +24,7 @@ DATA_DIR = ROOT / "data"
 def data_file(name):
     """Sample and demo data live in data/. A file left in the project root is still found, so older checkouts keep working."""
     return DATA_DIR / name if (DATA_DIR / name).exists() else ROOT / name
+
 
 SCENARIOS = {"Clean batch (should certify)": "_ok",
              "Messy batch (needs review)": "_hold",
@@ -36,6 +39,7 @@ DEFAULTS = dict(src_mode="Upload my files", scen=list(SCENARIOS)[0], fee_pct=3.0
 PERSIST = ["src_mode", "scen", "fee_pct", "day_window", "sla_days", "max_unres", "f_status", "f_outcome", "f_date", "f_search",
            "pk_verdict", "reviewer", "rv_pid", "rv_decision", "au_events", "au_verdict", "au_outcome", "about_scen", "about_pid", "about_n", "about_only", "about_section"]
 
+
 ss = st.session_state
 for k, v in DEFAULTS.items():
     if v is not None:
@@ -43,6 +47,7 @@ for k, v in DEFAULTS.items():
 for k in PERSIST:
     if k in ss:
         ss[k] = ss[k]
+
 
 try:  # keep the page across browser refreshes
     qp = st.query_params.get("page")
@@ -103,6 +108,66 @@ def reviewer_changed():
 
 
 REVIEW = {"Approve suggested entry": "approved", "Reject": "rejected", "Escalate to a senior reviewer": "escalated"}
+
+
+# ---------------------------------------------------------------- login (prototype)
+def can_act():
+    return ss.get("user", {}).get("role") in ("admin", "reviewer")
+
+
+def finish_login(user):
+    ss["user"] = user
+    ss["reviewer"] = ss["_reviewer_logged"] = user["username"]
+    log(user["username"], "login", "", {"role": user["role"]})
+
+
+def sign_out():
+    log(actor(), "logout")
+    for k in ("user", "out", "run_id"):
+        ss.pop(k, None)
+    ss["reviewer"] = DEFAULTS["reviewer"]
+
+
+def page_login():
+    users = auth.Users(ROOT)
+    st.markdown("## AI Finance Controller")
+    if users.empty():
+        st.info("First run: create the administrator account.")
+        with st.form("first_admin"):
+            u = st.text_input("Administrator username")
+            p = st.text_input("Password (8+ characters)", type="password")
+            submit = st.form_submit_button("Create administrator", type="primary")
+        if submit:
+            ok, msg = users.create(u, p, "admin")
+            if ok:
+                finish_login(dict(username=msg, role="admin"))
+                st.rerun()
+            st.error(msg)
+        return
+    t1, t2 = st.tabs(["Sign in", "Create account"])
+    with t1:
+        with st.form("signin"):
+            u = st.text_input("Username")
+            p = st.text_input("Password", type="password")
+            submit = st.form_submit_button("Sign in", type="primary")
+        if submit:
+            user, msg = users.sign_in(u, p)
+            if user:
+                finish_login(user)
+                st.rerun()
+            log("system", "login_failed", u.strip().lower())
+            st.error(msg)
+    with t2:
+        with st.form("signup"):
+            u = st.text_input("Choose a username")
+            p = st.text_input("Choose a password (8+ characters)", type="password")
+            submit = st.form_submit_button("Create account")
+        if submit:
+            ok, msg = users.create(u, p, "viewer")
+            if ok:
+                st.success("Account created with the read-only viewer role. Sign in now.")
+            else:
+                st.error(msg)
 
 
 def submit_review(pid, decision, outcome, amount, entry):
@@ -217,9 +282,11 @@ def need_run():
     out = ss.get("out")
     if out:
         return out
-    ui.empty_state("No reconciliation yet", "Upload payments.csv and bank.csv, or pick a demo batch, then run the reconciliation. Results appear here.")
-    c = st.columns([1, 1, 1, 1])
-    c[1].button("Go to Data Upload", key="to_upload", type="primary", on_click=go, args=("upload",), **ui.SW)
+    _, mid, _ = st.columns([1, 2, 1])
+    with mid:
+        ui.empty_state("No reconciliation yet", "Upload payments.csv and bank.csv, or pick a demo batch, then run the reconciliation. Results appear here.")
+        b = st.columns([1, 2, 1])
+        b[1].button("Go to Data Upload", key="to_upload", type="primary", on_click=go, args=("upload",), **ui.SW)
     return None
 
 
@@ -364,8 +431,10 @@ def page_upload():
         st.markdown(ui_rules, unsafe_allow_html=True)
         st.button("Change rules in Settings", on_click=go, args=("settings",))
         st.divider()
-        ready = ss["src_mode"] == "Demo data" or ("payments" in ss["inputs"] and "bank" in ss["inputs"])
-        if not ready:
+        ready = can_act() and (ss["src_mode"] == "Demo data" or ("payments" in ss["inputs"] and "bank" in ss["inputs"]))
+        if not can_act():
+            st.caption("Your role is read-only, so you can't run reconciliations.")
+        elif not ready:
             st.caption("payments.csv and bank.csv are required.")
         clicked = st.button("Run reconciliation", key="run_btn", type="primary", disabled=not ready, **ui.SW)
     if clicked and execute_run():
@@ -422,11 +491,13 @@ def page_exceptions():
         cols = ["payment_id", "amount", "date", "outcome", "reason", "suggested_entry", "review"]
         done = int((res.loc[res["status"] == "exception", "payment_id"].isin(list(rev))).sum())
         st.caption(f"{done:,} of {S['open']:,} exceptions in this run have a recorded review. Reviews are written to the Audit Log.")
-        st.dataframe(ex2[cols], hide_index=True, use_container_width=True)
+        st.dataframe(ex2[cols], hide_index=True, **ui.SW)
         st.caption("Suggested journal entries are proposals for a person to review. Nothing is posted.")
         dl("Download exceptions", ex2[cols].to_csv(index=False), "exceptions.csv", "text/csv")
         with st.expander("Review an exception"):
-            if ex2.empty:
+            if not can_act():
+                st.info("Your role is read-only, so you can't record decisions.")
+            elif ex2.empty:
                 st.info("No exceptions in the current selection.")
             else:
                 pid = st.selectbox("Payment", ex2["payment_id"].tolist(), key="rv_pid")
@@ -509,9 +580,9 @@ def page_reports():
         dl("All results (CSV)", res[show].to_csv(index=False), "results_all.csv", "text/csv", **ui.SW)
         ex2 = res[res["status"] == "exception"].merge(out["entries"], left_on="payment_id", right_on="item", how="left")
         dl("All exceptions with suggested entries (CSV)", ex2[["payment_id", "amount", "date", "outcome", "reason", "suggested_entry"]].to_csv(index=False),
-                           "exceptions_all.csv", "text/csv", **ui.SW)
+           "exceptions_all.csv", "text/csv", **ui.SW)
         dl("Audit certificate (JSON)", json.dumps(out["manifest"], indent=2, default=str), "audit_certificate.json", "application/json",
-                           **ui.SW)
+           **ui.SW)
 
 
 def page_audit():
@@ -597,8 +668,8 @@ def page_settings():
             rule_changed(k)
     st.button("Reset to defaults", on_click=reset)
     with st.container(border=True):
-        st.text_input("Reviewer name", key="reviewer", on_change=reviewer_changed,
-                      help="Recorded as the actor on reviews, rule changes and exports. There is no login, so this name is self-declared.")
+        st.text_input("Signed-in reviewer", value=ss["user"]["username"], disabled=True,
+                      help="Recorded as the actor on reviews, rule changes and exports. Taken from your login.")
 
 
 def about_section(name, out):
@@ -614,6 +685,11 @@ PAGE_FUNCS = dict(dashboard=page_dashboard, upload=page_upload, reconciliation=p
                   exceptions=page_exceptions, explorer=page_explorer, validation=page_validation, certification=page_certification,
                   reports=page_reports, audit=page_audit, about=page_about, settings=page_settings)
 
+
+if "user" not in ss:
+    page_login()
+    st.stop()
+
 page = ss["page"] if ss["page"] in PAGE_FUNCS else "dashboard"
 try:
     if st.query_params.get("page") != page:
@@ -624,5 +700,8 @@ _ok, _msg = alog().verify()
 _n = len(alog().events)
 ui.render_sidebar(page, ss.get("out"), ", ".join(s for s in ("payments", "bank") if s in ss["inputs"]) if ss["inputs"] else "", go,
                   (f"{_n} events", "green" if _ok else "red") if _n else ("empty", "grey"))
+with st.sidebar:
+    st.caption(f"Signed in as {ss['user']['username']} ({ss['user']['role']})")
+    st.button("Sign out", key="signout", on_click=sign_out)
 ui.header(page, ss.get("out"), ss.pop("flash", None))
 PAGE_FUNCS[page]()
