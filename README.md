@@ -92,29 +92,7 @@ Renders of the architecture explorer's own graphs (headless Chromium, not full a
 
 # System architecture
 
-```mermaid
-flowchart LR
-  P[Payment records<br/>payments.csv] --> I[Ingestion<br/>app.read_csv]
-  B[Bank records<br/>bank.csv] --> I
-  O[Optional: settlement report,<br/>balances, answer key] --> I
-  I --> V{Input validation<br/>required columns}
-  V -->|missing columns| F[Run stops<br/>failure logged]
-  V -->|ok| N[Normalisation<br/>engine.prepare]
-  N --> M[Matching engine<br/>propose then verify_proposals]
-  M --> R[Matched transactions<br/>+ exceptions + bank buckets]
-  R --> C[Financial validation<br/>verification_suite, 15 to 17 checks]
-  C --> G{Certification gate<br/>engine.certify}
-  G -->|critical check failed| X[BLOCKED]
-  G -->|evidence check failed| Y[UNVERIFIED]
-  G -->|all required pass| Z[AUTO-CERTIFIED]
-  R --> E[Suggested entries<br/>for human review]
-  X --> T[Final reports + audit certificate]
-  Y --> T
-  Z --> T
-  T --> A[(Audit log<br/>hash-chained)]
-```
-
-![System architecture](docs/images/system_architecture.png)
+![System architecture](docs/images/system-architecture.gif)
 
 The order differs slightly from a textbook pipeline: required-column validation happens in the app before the engine normalises values. More detail in [`docs/architecture.md`](docs/architecture.md).
 
